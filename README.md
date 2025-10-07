@@ -1,8 +1,7 @@
-# ottodotofficial
-Homework submission flow from Ottodot LMS
+# AI Response Math Problem
+AI Response Math Problem
 
 ## Supabase Details
 
-- **Supabase Project URL**: `https://floghgtmylscocuzbokd.supabase.co`  <!-- Supabase Project URL -->
-- **Supabase Anon Key**: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsb2doZ3RteWxzY29jdXpib2tkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk1MDU0NjMsImV4cCI6MjA3NTA4MTQ2M30.Rgd181xVHQVNqPqxgJwfQP54BRVIcWhqvz_ZkKW0lbM`  <!-- Supabase Anon Key -->
-
+- **Supabase Project URL**: `https://leszyucuajztdduqzsxo.supabase.co`  <!-- Supabase Project URL -->
+- **Supabase Anon Key**: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxlc3p5dWN1YWp6dGRkdXF6c3hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk4NDM2MjEsImV4cCI6MjA3NTQxOTYyMX0.wiSmBfcDp-Juc_RA1L25SoKzGcgBBQM73oYsrAUTXR4`  <!-- Supabase Anon Key -->
