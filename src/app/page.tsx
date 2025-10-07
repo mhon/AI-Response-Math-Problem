@@ -1,102 +1,99 @@
-// src/app/page.tsx
 'use client';
 
-import { useState } from 'react';
-import generateMathProblem from '../lib/mathProblemGenerator';
-import supabase from '../lib/supabaseClient';
+import { useState, useEffect } from 'react';
+import generateMathProblem from '@/lib/mathProblemGenerator';
+import {
+  saveProblemToSupabase,
+  saveSubmissionToSupabase,
+} from '@/lib/supabaseMath';
 
-const Home = () => {
-  const [problem, setProblem] = useState<string>('');
-  const [answer, setAnswer] = useState<number | null>(null);
+export default function MathFeedback() {
+  const [problem, setProblem] = useState('');
+  const [correctAnswer, setCorrectAnswer] = useState<number | null>(null);
   const [userAnswer, setUserAnswer] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<string>('');
+  const [feedback, setFeedback] = useState('');
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
-  const generateNewProblem = async () => {
+  async function generateNewProblem() {
     const { problem_text, final_answer } = generateMathProblem();
+
     setProblem(problem_text);
-    setAnswer(final_answer);
+    setCorrectAnswer(final_answer);
+    setUserAnswer(null);
+    setFeedback('');
 
-    const { error } = await supabase
-      .from('math_problem_sessions')
-      .insert([{ problem_text, final_answer }]);
+    const savedSession = await saveProblemToSupabase(problem_text, final_answer);
+    setSessionId(savedSession?.id ?? null);
+  }
 
-    if (error) console.error('Error saving problem to Supabase:', error.message);
-  };
+  async function submitAnswer() {
+    console.log('Submitting answer:', userAnswer, correctAnswer, sessionId);
 
-  const submitAnswer = async () => {
-    const isCorrect = userAnswer === answer;
-    setFeedback(isCorrect ? '✅ Correct! Great job!' : '❌ Oops, try again.');
+    if (userAnswer === null || correctAnswer === null) return;
 
-    await supabase.from('math_problem_submissions').insert([
-      {
-        session_id: answer, // replace with real session id when available
-        user_answer: userAnswer as number,
-        is_correct: isCorrect,
-      },
-    ]);
-  };
+    const prompt = `The user answered ${userAnswer}. The correct answer is ${correctAnswer}. Give helpful feedback.`;
+
+    const response = await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('API error:', errorText);
+      setFeedback('OpenAI quota exceeded. Please check your usage and billing.');
+      return;
+    }
+
+    const data = await response.json();
+    setFeedback(data.feedback);
+
+    if (sessionId) {
+      console.log('Saving submission to Supabase...');
+      await saveSubmissionToSupabase(
+        sessionId,
+        userAnswer,
+        userAnswer === correctAnswer,
+        data.feedback
+      );
+    }
+  }
+
+  useEffect(() => {
+    generateNewProblem();
+  }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center space-y-6 mx-auto">
-        
-        {/* Profile Image */}
+    <div className="p-4 text-center">
+      <h1 className="text-3xl font-bold text-gray-800 mb-6">Math Problem Generator</h1>
 
-        <img
-          src="Raymond Bastasa.png" // Your profile image
-          alt="Raymond Bastasa"
-          style={{ maxWidth: "150px", maxHeight: "150px" }} // Custom size
-          className="rounded-full object-cover"
-        />
+      {problem && <p className="font-bold text-xl text-gray-700 mb-4">{problem}</p>}
 
-        {/* Name */}
-        <div className="text-3xl font-semibold text-center bg-blue-500 text-white p-4 mb-6 rounded-md">
-          Raymond Bastasa
-        </div>
+      <input
+        type="number"
+        value={userAnswer ?? ''}
+        onChange={(e) => setUserAnswer(e.target.value === '' ? null : Number(e.target.value))}
+        placeholder="Enter your answer"
+        className="border rounded-lg p-3 w-[300px] mx-auto text-center mb-4"
+      />
 
-        {/* Title */}
-        <h1 className="text-3xl font-bold text-gray-800">Math Problem Generator</h1>
-
-        {/* Problem */}
-        {problem && <p className="font-bold text-xl text-gray-700">{problem}</p>}
-
-        {/* Input (compact + centered) */}
-        <input
-          type="number"
-          value={userAnswer ?? ''}
-          onChange={(e) => setUserAnswer(e.target.value === '' ? null : Number(e.target.value))}
-          placeholder="Enter your answer"
-          className="border rounded-lg p-3 w-full max-w-xs mx-auto text-center focus:outline-none focus:ring-2 focus:ring-blue-400 mb-6"
-        />
-
-        {/* Buttons (match input width) */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <button
-            onClick={generateNewProblem}
-            className="bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-600 transition w-full max-w-xs mx-auto"
-          >
-            Generate New Problem
-          </button>
-          <button
-            onClick={submitAnswer}
-            className="bg-green-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-green-600 transition w-full max-w-xs mx-auto"
-          >
-            Submit Answer
-          </button>
-          
-        </div>
-
-
-
-
-
-
-
-        {/* Feedback */}
-        {feedback && <p className="text-lg font-medium text-gray-800">{feedback}</p>}
+      <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
+        <button
+          onClick={generateNewProblem}
+          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full w-[300px] mx-auto"
+        >
+          Generate New Problem
+        </button>
+        <button
+          onClick={submitAnswer}
+          className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-full w-[300px] mx-auto"
+        >
+          Submit Answer
+        </button>
       </div>
+
+      {feedback && <p className="text-lg font-medium text-gray-800">{feedback}</p>}
     </div>
   );
-};
-
-export default Home;
+}

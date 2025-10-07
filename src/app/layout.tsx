@@ -12,7 +12,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "AI Math Problem Generator",
+  title: "AI Problem Generator",
   description: "standalone prototype that uses AI to generate math word problems and saves the results.",
 };
 
