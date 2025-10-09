@@ -42,7 +42,7 @@ export default function MathFeedback() {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('API error:', errorText);
-      setFeedback('OpenAI quota exceeded. Please check your usage and billing.');
+      setFeedback('OpenAI quota exceeded. Please check your usage and billing.TEST');
       return;
     }
 
