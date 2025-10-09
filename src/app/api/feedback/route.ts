@@ -1,23 +1,33 @@
-import { NextResponse } from 'next/server';
-import OpenAI from 'openai';
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// app/api/feedback/route.ts
+import { NextResponse } from "next/server";
+import axios from "axios";
 
 export async function POST(req: Request) {
   const { prompt } = await req.json();
+  const API_KEY = process.env.GEMINI_API_KEY;
+  const MODEL = "models/gemini-2.5-flash";
+  const URL = `https://generativelanguage.googleapis.com/v1/${MODEL}:generateContent`;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-3.5-turbo',
-      messages: [{ role: 'user', content: prompt }],
-    });
+    const payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+    };
+    const headers = {
+      "Content-Type": "application/json",
+      "x-goog-api-key": API_KEY,
+    };
 
-    const feedback = completion.choices[0].message.content;
+    const response = await axios.post(URL, payload, { headers });
+    const feedback =
+      response.data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+      "No response received.";
+
     return NextResponse.json({ feedback });
-  } catch (error) {
-    console.error('OpenAI error:', error);
-    return NextResponse.json({ feedback: 'Error generating feedback.' }, { status: 500 });
+  } catch (error: any) {
+    console.error("Gemini REST API error:", error.response?.data || error.message);
+    return NextResponse.json(
+      { feedback: "Error generating feedback." },
+      { status: 500 }
+    );
   }
 }
